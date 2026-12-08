@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daniel de Zamacona Tennis — Private and group coaching in Kansas City</title>
+<meta name="description" content="Private and group tennis coaching at Northland Racquet Club with Daniel de Zamacona. Technical, tactical, mental and physical work for players from beginner to pro.">
+<meta property="og:title" content="Daniel de Zamacona Tennis">
+<meta property="og:description" content="Coaching the whole athlete. Private lessons, small groups and match analysis at Northland Racquet Club.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --court:#1A93A8;      /* hard-court teal */
+    --court-deep:#137385;
+    --surround:#2EB872;   /* outer green */
+    --ball:#E6F53D;       /* optic yellow */
+    --line:#FFFFFF;
+    --ink:#0F2B33;        /* deep teal-navy text */
+    --ink-soft:#4A6168;
+    --paper:#F6FAF9;
+    --rule:#D7E5E3;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+  body{background:var(--paper);color:var(--ink);font-family:"Figtree",system-ui,sans-serif;font-size:1.0625rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit}
+  img{display:block;max-width:100%}
+  :focus-visible{outline:3px solid var(--ball);outline-offset:3px}
+  .wrap{max-width:68rem;margin:0 auto;padding:0 1.25rem}
+  @media(min-width:768px){.wrap{padding:0 2.5rem}}
+  .disp{font-family:"Anybody",sans-serif;font-stretch:125%;font-weight:850;letter-spacing:-.01em;line-height:.95}
+  h2.disp{font-size:clamp(2.1rem,6vw,3.4rem)}
+  section{padding:4.5rem 0}
+  @media(min-width:768px){section{padding:6.5rem 0}}
+
+  /* buttons */
+  .btn{display:inline-flex;align-items:center;gap:.6rem;font-weight:700;font-size:1rem;text-decoration:none;padding:.95rem 1.4rem;border-radius:999px;border:2px solid transparent;transition:transform .15s ease,background-color .15s ease}
+  .btn:active{transform:scale(.97)}
+  .btn-ball{background:var(--ball);color:var(--ink)}
+  .btn-ball:hover{background:#F2FF6B}
+  .btn-line{border-color:var(--line);color:var(--line)}
+  .btn-line:hover{background:rgba(255,255,255,.12)}
+  .btn-ink{background:var(--ink);color:var(--paper)}
+  .btn-ink:hover{background:#1d434e}
+
+  /* top bar */
+  .bar{position:absolute;inset:0 0 auto 0;z-index:5}
+  .bar .row{display:flex;justify-content:space-between;align-items:center;padding:1rem 1.25rem;color:#fff}
+  @media(min-width:768px){.bar .row{padding:1.4rem 2.5rem}}
+  .bar .name{font-family:"Anybody",sans-serif;font-stretch:115%;font-weight:850;font-size:1.3rem;letter-spacing:-.01em;text-decoration:none}
+  @media(min-width:768px){.bar .name{font-size:1.6rem}}
+  .bar a.book{font-weight:700;text-decoration:none;font-size:.95rem;border-bottom:2px solid var(--ball);padding-bottom:2px}
+
+  /* hero: the court */
+  .hero{background:var(--surround);padding:0;position:relative;overflow:hidden;color:#fff}
+  .court{position:relative;margin:4.2rem 1.25rem 1.5rem;background:var(--court);min-height:calc(100svh - 6rem);display:flex}
+  @media(min-width:768px){.court{margin:5rem 2.5rem 2.5rem;min-height:min(78vh,720px)}}
+  .lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .lines line,.lines rect{stroke:var(--line);stroke-width:3;fill:none;vector-effect:non-scaling-stroke}
+  .lines .net{stroke-width:6}
+  .portrait{display:block}.landscape{display:none}
+  @media(min-width:900px){.portrait{display:none}.landscape{display:block}}
+
+  .hero-copy{position:relative;z-index:2;min-width:0;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;width:100%;padding:0 1.1rem 1.6rem}
+  .hero-copy .inner{background:var(--court);padding:1.2rem .4rem .4rem}
+  @media(min-width:900px){.hero-copy{justify-content:center;align-items:center;text-align:center;padding:0 3rem}.hero-copy .inner{padding:1.6rem 2rem;width:fit-content;max-width:100%}.hero-copy .lead{margin-left:auto;margin-right:auto}.hero .btns{justify-content:center}}
+  .where{font-weight:600;font-size:.95rem;opacity:.92;max-width:30ch}
+  .hero h1{font-size:clamp(2.2rem,9vw,4.2rem);text-wrap:balance;overflow-wrap:break-word}
+  @media(min-width:900px){.hero h1{font-size:clamp(2.6rem,4.3vw,4.4rem);font-stretch:110%}}
+  .hero p.lead{margin-top:1.2rem;max-width:34ch;font-size:1.1rem;line-height:1.5}
+  .hero .btns{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem}
+
+  .ball{position:absolute;z-index:3;width:30px;height:30px;border-radius:50%;background:var(--ball);
+    box-shadow:inset -5px -6px 0 rgba(0,0,0,.08);right:22%;top:30%}
+  .ball::before,.ball::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px solid rgba(255,255,255,.85);clip-path:inset(0 55% 0 0)}
+  .ball::after{clip-path:inset(0 0 0 55%)}
+  @media(min-width:900px){.ball{right:12%;top:15%;width:38px;height:38px}.hero p.lead{font-size:1.3rem}}
+  @media (prefers-reduced-motion:no-preference){
+    .ball{animation:serve 1.5s cubic-bezier(.3,.7,.4,1) .35s both}
+    @keyframes serve{
+      0%{transform:translate(-55vw,-30vh) scale(.6);opacity:0}
+      12%{opacity:1}
+      55%{transform:translate(0,0) scale(1)}
+      70%{transform:translate(2vw,-6vh) scale(1.05)}
+      100%{transform:translate(0,0) scale(1)}
+    }
+  }
+
+  /* four sides, in four service boxes */
+  .sides{background:var(--court-deep);color:#fff}
+  .sides h2{max-width:16ch}
+  .sides .intro{margin-top:1rem;max-width:52ch;opacity:.9}
+  .boxes{margin-top:2.5rem;display:grid;grid-template-columns:1fr 1fr;border:3px solid var(--line);position:relative}
+  .boxes > div{padding:1.4rem 1.1rem 1.6rem;border:0 solid var(--line)}
+  .boxes > div:nth-child(1),.boxes > div:nth-child(3){border-right-width:3px}
+  .boxes > div:nth-child(1),.boxes > div:nth-child(2){border-bottom-width:3px}
+  @media(min-width:768px){.boxes > div{padding:2rem 2rem 2.3rem}}
+  .boxes h3{font-family:"Anybody",sans-serif;font-stretch:120%;font-weight:800;font-size:clamp(1.2rem,3.6vw,1.75rem);line-height:1.05}
+  .boxes p{margin-top:.6rem;font-size:.98rem;line-height:1.5;opacity:.92;max-width:30ch}
+
+  /* background */
+  .story .grid{display:grid;gap:2.5rem}
+  @media(min-width:900px){.story .grid{grid-template-columns:.85fr 1.15fr;gap:4.5rem;align-items:start}}
+  .photo{background:var(--court);aspect-ratio:4/5;border-radius:4px;overflow:hidden;position:relative}
+  .photo img{width:100%;height:100%;object-fit:cover}
+  .photo.empty img{display:none}
+  .photo.empty::after{content:"";position:absolute;inset:12% 14%;border:3px solid #fff;border-top:0}
+  .story .paras{margin-top:1.5rem;display:grid;gap:1.2rem;color:var(--ink-soft);max-width:62ch}
+  .record{margin-top:2.5rem;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:1.4rem 2rem;border-top:3px solid var(--ink);padding-top:1.5rem}
+  .record b{display:block;font-family:"Anybody",sans-serif;font-stretch:115%;font-weight:800;font-size:1.35rem;line-height:1.1}
+  .record span{display:block;color:var(--ink-soft);font-size:.92rem;margin-top:.2rem}
+
+  /* rates */
+  .rates{background:#fff}
+  .rates .head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:1rem}
+  .rates .head p{color:var(--ink-soft)}
+  .list{list-style:none;margin-top:2.5rem}
+  .list li{display:grid;grid-template-columns:1fr auto;gap:.3rem 1.5rem;padding:1.3rem 0;border-bottom:2px solid var(--rule)}
+  .list li:first-child{border-top:2px solid var(--rule)}
+  .list .n{font-weight:700;font-size:1.12rem}
+  .list .s{grid-column:1;color:var(--ink-soft);font-size:.95rem}
+  .list .p{grid-row:1/span 2;grid-column:2;align-self:center;font-family:"Anybody",sans-serif;font-stretch:115%;font-weight:800;font-size:1.3rem;color:var(--court-deep);text-align:right;font-variant-numeric:tabular-nums}
+  .policies{margin-top:3rem;display:grid;gap:1.5rem}
+  @media(min-width:768px){.policies{grid-template-columns:1fr 1fr 1fr;gap:2.5rem}}
+  .policies h3{font-weight:700;font-size:1.02rem}
+  .policies p{color:var(--ink-soft);font-size:.97rem;margin-top:.35rem;max-width:34ch}
+
+  /* contact */
+  .contact{background:var(--surround);color:var(--ink)}
+  .contact .card{background:var(--court);color:#fff;padding:2.2rem 1.5rem;border-radius:4px;position:relative;overflow:hidden}
+  @media(min-width:768px){.contact .card{padding:3.5rem 3.5rem}}
+  .contact .card::before{content:"";position:absolute;top:0;bottom:0;left:62%;border-left:3px solid rgba(255,255,255,.55)}
+  .contact .card::after{content:"";position:absolute;left:62%;right:0;top:50%;border-top:3px solid rgba(255,255,255,.55)}
+  @media(max-width:767px){.contact .card::before,.contact .card::after{display:none}}
+  .contact h2{max-width:14ch;position:relative}
+  .contact .card p{margin-top:1rem;max-width:36ch;position:relative}
+  .contact .btns{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:2rem;position:relative}
+  .details{margin-top:2.2rem;display:grid;justify-items:start;gap:.4rem;position:relative;font-size:.98rem}
+  .details a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5)}
+
+  footer{background:var(--surround);color:var(--ink);padding:0 0 2rem}
+  footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem;font-size:.9rem;font-weight:500}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="row">
+    <a href="#top" class="name">Daniel de Zamacona</a>
+  </div>
+</header>
+
+<main>
+  <section id="top" class="hero">
+    <div class="court">
+      <!-- portrait court (phones) -->
+      <svg class="lines portrait" viewBox="0 0 360 780" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="0" width="360" height="780"/>
+        <line x1="45" y1="0" x2="45" y2="780"/><line x1="315" y1="0" x2="315" y2="780"/>
+        <line x1="45" y1="180" x2="315" y2="180"/><line x1="45" y1="600" x2="315" y2="600"/>
+        <line x1="180" y1="180" x2="180" y2="600"/>
+        <line x1="180" y1="0" x2="180" y2="10"/><line x1="180" y1="770" x2="180" y2="780"/>
+        <line class="net" x1="0" y1="390" x2="360" y2="390"/>
+      </svg>
+      <!-- landscape court (wide screens) -->
+      <svg class="lines landscape" viewBox="0 0 780 360" preserveAspectRatio="none" aria-hidden="true">
+        <rect x="0" y="0" width="780" height="360"/>
+        <line x1="0" y1="45" x2="780" y2="45"/><line x1="0" y1="315" x2="780" y2="315"/>
+        <line x1="180" y1="45" x2="180" y2="315"/><line x1="600" y1="45" x2="600" y2="315"/>
+        <line x1="180" y1="180" x2="600" y2="180"/>
+        <line x1="0" y1="180" x2="10" y2="180"/><line x1="770" y1="180" x2="780" y2="180"/>
+        <line class="net" x1="390" y1="0" x2="390" y2="360"/>
+      </svg>
+      <span class="ball" aria-hidden="true"></span>
+
+      <div class="hero-copy"><div class="inner">
+        <h1 class="disp">Coaching the whole athlete.</h1>
+        <p class="lead">Train your whole game, not just your strokes.</p>
+        <div class="btns">
+          <a href="#book" class="btn btn-ball">Book a lesson</a>
+          <a href="#rates" class="btn btn-line">See rates</a>
+        </div>
+      </div></div>
+    </div>
+  </section>
+
+  <section class="sides" aria-labelledby="sides-h">
+    <div class="wrap">
+      <h2 id="sides-h" class="disp">What we work on</h2>
+      <div class="boxes">
+        <div><h3>Technical</h3><p>Clean, repeatable strokes that hold up under pressure.</p></div>
+        <div><h3>Tactical</h3><p>Understanding the game, so you hit the right shot at the right time.</p></div>
+        <div><h3>Mental</h3><p>Owning your self-talk, staying steady under pressure, and bouncing back fast.</p></div>
+        <div><h3>Physical</h3><p>Movement, power and endurance to make the most of your game.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="background" class="story" aria-labelledby="story-h">
+    <div class="wrap grid">
+      <figure class="photo">
+        <img src="daniel.jpg" alt="Daniel de Zamacona" onerror="this.parentNode.classList.add('empty')">
+      </figure>
+      <div>
+        <h2 id="story-h" class="disp">Built against a wall.</h2>
+        <div class="paras">
+          <p>Daniel grew up in Monterrey, Mexico, where he discovered tennis at four and quickly became obsessed, spending hours every day hitting against a wall. Play turned into formal training under world-class mentors, including a Wimbledon champion and Davis Cup players. As a junior he became a four-time national champion and a bronze medalist at the Junior National Olympics, reaching #2 nationally before moving to the U.S., where he finished #1 in doubles and #3 in singles in the Missouri Valley.</p>
+          <p>In college he played for JCCC and UMKC, earning Rookie of the Year, Most Valuable Player and Academic of the Year, with national ITA rankings of #6 in singles and #10 in doubles. His USTA career includes 2017 Player of the Year, an undefeated 33–0 record in the 2021 Men's Open League, and a 6.0C rating today.</p>
+          <p>Over 15 years he's coached everyone from complete beginners to Division I athletes and professionals. Off the court he's usually making music, training, or spending time with people he loves.</p>
+        </div>
+        <ul class="record">
+          <li><b>4× national champion</b><span>Mexico, juniors</span></li>
+          <li><b>ITA #6</b><span>College singles</span></li>
+          <li><b>2017</b><span>USTA Player of the Year</span></li>
+          <li><b>6.0C</b><span>USTA rating today</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="rates" class="rates" aria-labelledby="rates-h">
+    <div class="wrap">
+      <div class="head">
+        <h2 id="rates-h" class="disp">Rates</h2>
+        <p>All rates are per hour.</p>
+      </div>
+      <ul class="list">
+        <li><span class="n">Private lesson</span><span class="s">One-on-one</span><span class="p">$80</span></li>
+        <li><span class="n">Group coaching</span><span class="s">Team practice or a private group</span><span class="p">$20–45<small>/person</small></span></li>
+        <li><span class="n">Match analysis</span><span class="s">Strategy and performance review from your SwingVision footage</span><span class="p">$100</span></li>
+        <li><span class="n">Restringing</span><span class="s">String not included</span><span class="p">$30</span></li>
+        <li><span class="n">Racquet consultation and customization</span><span class="s">Recommendation, balance and swingweight adjustment</span><span class="p">$50</span></li>
+      </ul>
+      <div class="policies">
+        <div><h3>Non-members</h3><p>Add $5 per person for any class.</p></div>
+        <div><h3>Cancellations</h3><p>Cancel at least 24 hours ahead. Later cancellations are charged in full.</p></div>
+        <div><h3>Payment</h3><p>Venmo or cash, due at the lesson.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="book" class="contact" aria-labelledby="book-h">
+    <div class="wrap">
+      <div class="card">
+        <h2 id="book-h" class="disp">Let's get you on court.</h2>
+        <p>Text or email me a little about your game and what you want to work on. I'll reply to set up a time.</p>
+        <div class="btns">
+          <a href="sms:+17858176978" class="btn btn-ball">Text me</a>
+          <a href="mailto:hello@zama.one?subject=Tennis%20lessons" class="btn btn-line">Email me</a>
+        </div>
+        <div class="details">
+          <a href="tel:+17858176978">785-817-6978</a>
+          <a href="mailto:hello@zama.one">hello@zama.one</a>
+          <span>Northland Racquet Club, Kansas City</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+
+
+</body>
+</html>
