@@ -40,31 +40,14 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--d2);outline-of
 <body>
 <div class="wrap">
   <h1>Voice</h1>
-  <div class="tabs" role="tablist">
-    <button data-t="warm" aria-pressed="true">Warm-up</button>
-    <button data-t="mirror" aria-pressed="false">Pitch mirror</button>
-  </div>
-
   <div class="row">
     <span class="lbl">Home</span>
     <select id="home" aria-label="Home note"></select>
     <select id="mode" aria-label="Scale"><option value="maj">Major</option><option value="min">Minor</option></select>
   </div>
 
-  <!-- Warm-up -->
-  <section id="p-warm" class="card">
-    <p class="hint">Sing 1 2 3 4 5 4 3 2 1 with it. Each round moves up a half step. Hum first, then "ah".</p>
-    <div class="row">
-      <button id="w-go" class="btn go">Start</button>
-      <span class="lbl">Rounds</span>
-      <input id="w-r" type="range" min="1" max="12" value="6" style="flex:1 1 100px;accent-color:var(--d1)">
-      <b id="w-rv" class="mid">6</b>
-    </div>
-    <div class="row" style="justify-content:space-between"><span id="w-step" class="big">—</span><span id="w-info" class="mid"></span></div>
-  </section>
-
   <!-- Pitch mirror -->
-  <section id="p-mirror" class="card" hidden>
+  <section id="p-mirror" class="card">
     <style>
       #pm{width:100%;height:46vh;min-height:260px;border-radius:12px;background:#121110;display:block;touch-action:none}
       .read{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
@@ -74,11 +57,12 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--d2);outline-of
       .hold{height:10px;border-radius:5px;background:#2d2a27;overflow:hidden}
       .hold i{display:block;height:100%;width:0;background:var(--d4);transition:width .1s}
     </style>
-    <div class="row"><button id="m-go" class="btn go">Start mic</button><span id="m-msg" class="hint">Headphones help. Sing anything, or tap a target.</span></div>
+    <div class="row"><button id="m-go" class="btn go">Start mic</button><span id="m-msg" class="hint">Headphones help. Pick a game below.</span></div>
     <div class="hold" aria-hidden="true" style="height:6px"><i id="m-lvl" style="background:var(--d5)"></i></div>
     <canvas id="pm" aria-label="Your pitch over the scale lanes"></canvas>
     <div class="read"><span id="m-num" class="big">—</span><span id="m-note" class="mid"></span></div>
-    <div class="tabs" id="gms" style="grid-template-columns:repeat(3,1fr)">
+    <div class="tabs" id="gms" style="grid-template-columns:repeat(4,1fr)">
+      <button data-g="warm" aria-pressed="false">Warm-up</button>
       <button data-g="free" aria-pressed="true">Free</button>
       <button data-g="follow" aria-pressed="false">Follow</button>
       <button data-g="climb" aria-pressed="false">Climb</button>
@@ -117,46 +101,36 @@ const A=()=>{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac
 function note(m,dur){const c=A(),t=c.currentTime+.02;["triangle","sine"].forEach(ty=>{const o=c.createOscillator(),g=c.createGain(),f=c.createBiquadFilter();o.type=ty;o.frequency.value=440*2**((m-69)/12);f.type="lowpass";f.frequency.value=2600;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.18,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(f).connect(g).connect(c.destination);o.start(t);o.stop(t+dur+.05);});}
 const base=()=>48+home;
 
-// tabs
-let tab="warm";
-function show(t){tab=t;document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===t));["warm","mirror"].forEach(k=>$("p-"+k).hidden=k!==t);if(t!=="warm")wStop();if(t!=="mirror"){mStop();gStop();}try{localStorage.setItem("voice-tab",t)}catch(e){}}
-document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>show(b.dataset.t));
-
-// warm-up
-let wOn=false,wT=null;
-$("w-r").oninput=()=>$("w-rv").textContent=$("w-r").value;
-function wStop(){wOn=false;clearTimeout(wT);$("w-go").textContent="Start";$("w-step").textContent="—";$("w-info").textContent="";}
-function wStart(){A();wOn=true;$("w-go").textContent="Stop";
-  const pat=[0,2,4,5,7,5,4,2,0],lab=["1","2","3","4","5","4","3","2","1"],R=+$("w-r").value;let r=0,i=-2;
-  const go=()=>{if(!wOn)return;const root=base()+r;
-    if(i<0){$("w-step").textContent=i===-2?"listen":"go";$("w-info").textContent=`round ${r+1}/${R} · ${NOTE[(home+r)%12]}`;if(i===-2)note(root,1.1);i++;wT=setTimeout(go,i===-1?900:400);return;}
-    note(root+pat[i],i===8?1.2:.6);$("w-step").textContent=lab[i];i++;
-    if(i>=pat.length){r++;i=-2;if(r>=R){wT=setTimeout(wStop,1400);return;}wT=setTimeout(go,1300);return;}
-    wT=setTimeout(go,520);};
-  go();}
-$("w-go").onclick=()=>wOn?wStop():wStart();
-
 // games
-let gm="free",gOn=false,gList=[],gI=0,gT=0,gDur=3,gHit=0,gGot=false,gStart=0;
-const HOW={free:"Tap a number to hear it, then land in its lane and hold.",follow:"A new note every few seconds. Land it and hold it before it changes. 10 notes a round.",climb:"Walk up the scale from 1 to 1. Hold each note for 1 second to move up. Beat your best time."};
+let shift=0,wT=null,gm="free",gOn=false,gList=[],gI=0,gT=0,gDur=3,gHit=0,gGot=false,gStart=0;
+const HOW={warm:"Sing 1 2 3 4 5 4 3 2 1 with it. Each round moves up a half step. Hum first, then \"ah\". Watch your line follow the lanes.",free:"Tap a number to hear it, then land in its lane and hold.",follow:"A new note every few seconds. Land it and hold it before it changes. 10 notes a round.",climb:"Walk up the scale from 1 to 1. Hold each note for 1 second to move up. Beat your best time."};
 const bestOf=k=>{try{return +localStorage.getItem("vb-"+k)||0}catch(e){return 0}};
 const setBest=(k,v)=>{try{localStorage.setItem("vb-"+k,String(v))}catch(e){}};
-function gStop(){gOn=false;const g=$("g-go");if(g)g.textContent="Start game";}
-function gIdle(){const b=bestOf(gm);$("g-big").textContent="—";$("g-sub").textContent=!b?"":gm==="follow"?`best ${b}/10`:`best ${b.toFixed(1)}s`;}
-function gMode(g){gStop();gm=g;document.querySelectorAll("#gms button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===g));
+function gStop(){gOn=false;clearTimeout(wT);shift=0;const g=$("g-go");if(g)g.textContent="Start game";}
+function gIdle(){const b=bestOf(gm);$("g-big").textContent="—";$("g-sub").textContent=gm==="warm"?"6 rounds":!b?"":gm==="follow"?`best ${b}/10`:`best ${b.toFixed(1)}s`;}
+function gMode(g){gStop();gm=g;try{localStorage.setItem("voice-game",g)}catch(e){}document.querySelectorAll("#gms button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.g===g));
   $("g-how").textContent=HOW[g];$("g-free").hidden=g!=="free";$("g-run").hidden=g==="free";$("g-spd").hidden=g!=="follow";$("g-stat").hidden=g==="free";
   target=null;holdS=0;degs();gIdle();}
-function setT(x){target=x;holdS=0;gGot=false;gT=0;degs();note(base()+x,1);}
+function setT(x){target=x;holdS=0;gGot=false;gT=0;degs();note(base()+shift+x,1);}
 function gShow(){if(gm==="follow"){$("g-big").textContent=`${gHit} hit`;$("g-sub").textContent=`note ${gI+1} of 10`;}
   else{$("g-big").textContent=((performance.now()-gStart)/1000).toFixed(1)+"s";$("g-sub").textContent=`step ${gI+1} of ${gList.length}`;}}
-function gBegin(){if(!stream){$("m-msg").textContent="Tap Start mic first.";return;}
+async function gBegin(){if(!stream){await mStart();if(!stream)return;}
   gOn=true;$("g-go").textContent="Stop";gI=0;gHit=0;gStart=performance.now();
+  if(gm==="warm"){warm();return;}
   const S=SC[mode].concat([12]);
   if(gm==="follow"){gList=[];let prev=-1;for(let i=0;i<10;i++){let x;do{x=S[Math.floor(Math.random()*S.length)]}while(x===prev);gList.push(x);prev=x;}}
   else gList=S.slice();
   setT(gList[0]);gShow();}
-function gEnd(score,better,label){gOn=false;$("g-go").textContent="Play again";$("g-big").textContent=score;$("g-sub").textContent=better?"new best!":label;target=null;degs();}
+function warm(){const pat=[0,2,4,5,7,5,4,2,0],lab=["1","2","3","4","5","4","3","2","1"],R=6;let r=0,i=-2;
+  const go=()=>{if(!gOn)return;
+    if(i<0){shift=r;target=null;degs();$("g-big").textContent=i===-2?"listen":"go";$("g-sub").textContent=`round ${r+1} of ${R} · ${NOTE[(home+r)%12]}`;if(i===-2)note(base()+r,1.1);i++;wT=setTimeout(go,i===-1?900:400);return;}
+    target=pat[i];holdS=0;gGot=false;note(base()+r+pat[i],i===8?1.2:.6);$("g-big").textContent=lab[i];i++;
+    if(i>=pat.length){r++;i=-2;if(r>=R){wT=setTimeout(()=>gEnd("Done",false,`${Math.round(gHit/(R*9)*100)}% on pitch`),1400);return;}wT=setTimeout(go,1300);return;}
+    wT=setTimeout(go,520);};
+  go();}
+function gEnd(score,better,label){gOn=false;shift=0;clearTimeout(wT);$("g-go").textContent="Play again";$("g-big").textContent=score;$("g-sub").textContent=better?"new best!":label;target=null;degs();}
 function gTick(dt){if(!gOn)return;gT+=dt;
+  if(gm==="warm"){if(target!==null&&!gGot&&holdS>=.15){gGot=true;gHit++;}return;}
   if(gm==="follow"){if(!gGot&&holdS>=.6){gGot=true;gHit++;}
     if(gT>=gDur){gI++;if(gI>=gList.length){const b=bestOf("follow"),nb=gHit>b;if(nb)setBest("follow",gHit);gEnd(`${gHit}/10`,nb,`best ${Math.max(b,gHit)}/10`);return;}setT(gList[gI]);}}
   else if(holdS>=1){gI++;if(gI>=gList.length){const t=(performance.now()-gStart)/1000,b=bestOf("climb"),nb=!b||t<b;if(nb)setBest("climb",t);gEnd(t.toFixed(1)+"s",nb,`best ${(nb?t:b).toFixed(1)}s`);return;}setT(gList[gI]);}
@@ -166,6 +140,7 @@ document.querySelectorAll(".sp2").forEach(b=>b.onclick=()=>{gDur=+b.dataset.s;do
 $("g-go").onclick=()=>gOn?(gStop(),gIdle()):gBegin();
 
 // pitch mirror
+const sc=()=>gm==="warm"&&gOn?SC.maj:SC[mode];
 let lvl=0,stream=null,an=null,buf=null,raf=0,trail=[],center=null,target=null,holdS=0,best=0,lastT=0,hist=[];
 function degs(){const S=SC[mode];$("degs").innerHTML=S.concat([12]).map(s=>{const l=s===12?"1":LAB[s];return `<button data-s="${s}" aria-pressed="${target===s}" style="background:${col(l)}">${l}</button>`}).join("");
   $("degs").querySelectorAll("button").forEach(b=>b.onclick=()=>{if(gm!=="free")return;const s=+b.dataset.s;target=target===s?null:s;holdS=0;degs();if(target!==null)note(base()+s,1.2);});}
@@ -194,10 +169,10 @@ function loop(t){raf=requestAnimationFrame(loop);if(!an)return;if(t-lastT<33)ret
   if(f>0){const raw=69+12*Math.log2(f/440);hist.push(raw);if(hist.length>5)hist.shift();m=[...hist].sort((a,b)=>a-b)[Math.floor(hist.length/2)];}else hist=[];
   trail.push(m);if(trail.length>150)trail.shift();
   if(m!==null){center=center===null?m:center+(m-center)*.08;
-    const r=Math.round(m),cents=Math.round((m-r)*100),deg=((r-home)%12+12)%12;
-    $("m-num").textContent=LAB[deg];$("m-num").style.color=SC[mode].includes(deg)?col(LAB[deg]):"var(--mut)";
+    const r=Math.round(m),cents=Math.round((m-r)*100),deg=((r-home-shift)%12+12)%12;
+    $("m-num").textContent=LAB[deg];$("m-num").style.color=sc().includes(deg)?col(LAB[deg]):"var(--mut)";
     $("m-note").textContent=`${NOTE[r%12]} ${cents>0?"+":""}${cents}`;
-    if(target!==null){const tm=home+target+12*Math.round((m-home-target)/12);if(Math.abs(m-tm)<.25){holdS+=dt;if(holdS>best){best=holdS;}}else holdS=0;}
+    if(target!==null){const H0=home+shift,tm=H0+target+12*Math.round((m-H0-target)/12);if(Math.abs(m-tm)<.25){holdS+=dt;if(holdS>best){best=holdS;}}else holdS=0;}
   }else{holdS=Math.max(0,holdS-dt*2);}
   gTick(dt);
   $("m-lvl").style.width=Math.min(100,lvl*400)+"%";if(ac&&ac.state!=="running")$("m-msg").textContent="Audio paused. Tap Stop mic, then Start mic again.";else $("m-msg").textContent=lvl<.0025?"Too quiet. Sing louder or closer.":(m===null?"Hearing you, hold a steady note.":"Listening.");
@@ -206,8 +181,8 @@ function loop(t){raf=requestAnimationFrame(loop);if(!an)return;if(t-lastT<33)ret
 function draw(){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
   cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
   const c=center===null?base()+6:center,span=9,y=m=>H/2-(m-c)/span*(H/2);
-  const S=SC[mode];
-  for(let m=Math.floor(c-span)-1;m<=Math.ceil(c+span)+1;m++){const d=((m-home)%12+12)%12,yy=y(m);
+  const S=sc();
+  for(let m=Math.floor(c-span)-1;m<=Math.ceil(c+span)+1;m++){const d=((m-home-shift)%12+12)%12,yy=y(m);
     if(S.includes(d)){const l=LAB[d],tg=target!==null&&(target%12)===d;cx.strokeStyle=col(l);cx.globalAlpha=tg?.9:.35;cx.lineWidth=tg?14:2;
       cx.beginPath();cx.moveTo(34,yy);cx.lineTo(W,yy);cx.stroke();cx.globalAlpha=1;cx.fillStyle=col(l);cx.font="700 14px Space Grotesk, sans-serif";cx.textBaseline="middle";cx.fillText(l,8,yy);}
     else{cx.strokeStyle="#2a2724";cx.lineWidth=1;cx.beginPath();cx.moveTo(34,yy);cx.lineTo(W,yy);cx.stroke();}}
@@ -216,8 +191,8 @@ function draw(){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clien
   const last=trail[trail.length-1];if(last!=null){const on=holdS>0;cx.fillStyle=on?"#4cc46c":"#fff";cx.beginPath();cx.arc(W-10,y(last),on?11:8,0,7);cx.fill();}}
 new ResizeObserver(draw).observe(cv);
 
-let t0="warm";try{t0=localStorage.getItem("voice-tab")||"warm"}catch(e){}
-gMode("free");show(["warm","mirror"].includes(t0)?t0:"warm");
+let g0="warm";try{g0=localStorage.getItem("voice-game")||"warm"}catch(e){}
+gMode(["warm","free","follow","climb"].includes(g0)?g0:"warm");
 }
 </script>
 </body>
