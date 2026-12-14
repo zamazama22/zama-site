@@ -76,6 +76,7 @@ button:focus-visible,select:focus-visible{outline:2px solid var(--d2);outline-of
       .hold i{display:block;height:100%;width:0;background:var(--d4);transition:width .1s}
     </style>
     <div class="row"><button id="m-go" class="btn go">Start mic</button><span id="m-msg" class="hint">Headphones help. Sing anything, or tap a target.</span></div>
+    <div class="hold" aria-hidden="true" style="height:6px"><i id="m-lvl" style="background:var(--d5)"></i></div>
     <canvas id="pm" aria-label="Your pitch over the scale lanes"></canvas>
     <div class="read"><span id="m-num" class="big">—</span><span id="m-note" class="mid"></span></div>
     <p class="lbl">Target: tap a number to hear it, then hold it</p>
@@ -145,11 +146,11 @@ function wStart(){A();wOn=true;$("w-go").textContent="Stop";
 $("w-go").onclick=()=>wOn?wStop():wStart();
 
 // pitch mirror
-let stream=null,an=null,buf=null,raf=0,trail=[],center=null,target=null,holdS=0,best=0,lastT=0,hist=[];
+let lvl=0,stream=null,an=null,buf=null,raf=0,trail=[],center=null,target=null,holdS=0,best=0,lastT=0,hist=[];
 function degs(){const S=SC[mode];$("degs").innerHTML=S.concat([12]).map(s=>{const l=s===12?"1":LAB[s];return `<button data-s="${s}" aria-pressed="${target===s}" style="background:${col(l)}">${l}</button>`}).join("");
   $("degs").querySelectorAll("button").forEach(b=>b.onclick=()=>{const s=+b.dataset.s;target=target===s?null:s;holdS=0;degs();if(target!==null)note(base()+s,1.2);});}
 degs();
-function detect(d,sr){let rms=0;for(const v of d)rms+=v*v;rms=Math.sqrt(rms/d.length);if(rms<.012)return -1;
+function detect(d,sr){let rms=0;for(const v of d)rms+=v*v;rms=Math.sqrt(rms/d.length);lvl=rms;if(rms<.0025)return -1;
   const minL=Math.floor(sr/900),maxL=Math.floor(sr/70),n=d.length-maxL,diff=new Float32Array(maxL+1);
   for(let l=minL;l<=maxL;l++){let s=0;for(let i=0;i<n;i+=2){const x=d[i]-d[i+l];s+=x*x;}diff[l]=s;}
   // cumulative mean normalized (YIN)
@@ -160,9 +161,10 @@ function detect(d,sr){let rms=0;for(const v of d)rms+=v*v;rms=Math.sqrt(rms/d.le
   const a=cm[bestL-1],b=cm[bestL],c=cm[bestL+1],p=(a-c)/(2*(a-2*b+c)||1);
   return sr/(bestL+(isFinite(p)?p:0));}
 async function mStart(){
+  const c0=A();
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
   catch(e){$("m-msg").textContent="Mic blocked. Allow it in Safari's settings for this site, then try again.";return;}
-  const c=A(),src=c.createMediaStreamSource(stream);an=c.createAnalyser();an.fftSize=4096;src.connect(an);buf=new Float32Array(an.fftSize);
+  const c=c0;try{await c.resume();}catch(e){}const src=c.createMediaStreamSource(stream);an=c.createAnalyser();an.fftSize=4096;src.connect(an);const z=c.createGain();z.gain.value=0;an.connect(z).connect(c.destination);buf=new Float32Array(an.fftSize);
   $("m-go").textContent="Stop mic";$("m-msg").textContent="Listening.";loop();}
 function mStop(){cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;an=null;$("m-go").textContent="Start mic";}
 $("m-go").onclick=()=>stream?mStop():mStart();
@@ -177,6 +179,7 @@ function loop(t){raf=requestAnimationFrame(loop);if(!an)return;if(t-lastT<33)ret
     $("m-note").textContent=`${NOTE[r%12]} ${cents>0?"+":""}${cents}`;
     if(target!==null){const tm=home+target+12*Math.round((m-home-target)/12);if(Math.abs(m-tm)<.25){holdS+=dt;if(holdS>best){best=holdS;}}else holdS=0;}
   }else{holdS=Math.max(0,holdS-dt*2);}
+  $("m-lvl").style.width=Math.min(100,lvl*400)+"%";if(ac&&ac.state!=="running")$("m-msg").textContent="Audio paused. Tap Stop mic, then Start mic again.";else $("m-msg").textContent=lvl<.0025?"Too quiet. Sing louder or closer.":(m===null?"Hearing you, hold a steady note.":"Listening.");
   $("m-hold").style.width=Math.min(100,holdS/5*100)+"%";$("m-best").textContent=`Hold: ${holdS.toFixed(1)}s · best ${best.toFixed(1)}s`;
   draw();}
 function draw(){const dpr=window.devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;if(cv.width!==W*dpr){cv.width=W*dpr;cv.height=H*dpr;}
